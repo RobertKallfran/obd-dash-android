@@ -59,3 +59,9 @@ Quando o programa do computador mudar: copie a nova pasta `frontend` para este p
 - `npm test` (roda também no GitHub antes de compilar): 7 testes. Simulação completa pela API, carro real contra um **ELM327 falso** (conexão, leitura, códigos de falha, prontidão, identificação, erros em português), e **igualdade com o Python**: consumo (60 casos) e as fórmulas dos 50 sensores dão o mesmo resultado.
 - Painel completo no Chromium em tamanho de celular com o plugin Bluetooth falso: simulação, lista de adaptadores, conexão, leitura, códigos de falha, prontidão, gravação CSV e compartilhar.
 - **Não testado:** compilação do APK, instalação no A54, Bluetooth e adaptador reais, carro real.
+
+
+## HUD do app: cores e marcha
+- A barra e o número de rotação mudam de cor por faixa (azul, verde, verde-limão, amarelo, laranja, vermelho; pisca acima de 6000 rpm).
+- A marcha é **estimada** pela relação rpm ÷ velocidade. O pontinho amarelo pisca durante a troca (embreagem/queda brusca de rotação). Aparece ▲ subir (acima de 4200 rpm) ou ▼ reduzir (abaixo de 1300 rpm).
+- Os valores iniciais são típicos de um popular de 5 marchas. Toque no número da marcha e escolha a marcha real para calibrar; o app aprende e guarda no celular. O botão ↺ volta ao padrão.
