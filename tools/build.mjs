@@ -12,6 +12,10 @@ mkdirSync(www, { recursive: true });
 cpSync(join(root, "frontend"), www, { recursive: true });
 cpSync(join(root, "engine"), join(www, "engine"), { recursive: true });
 cpSync(join(root, "shim.js"), join(www, "shim.js"));
+// Núcleo do Capacitor (define Capacitor.registerPlugin). Sem ele, os plugins nativos (Bluetooth, arquivos, tela acesa) não existem na página.
+const capCore = join(root, "node_modules", "@capacitor", "core", "dist", "capacitor.js");
+if (!existsSync(capCore)) throw new Error("build: rode 'npm install' antes (falta @capacitor/core)");
+cpSync(capCore, join(www, "capacitor-core.js"));
 cpSync(join(root, "android-extra", "hud-android.js"), join(www, "hud-android.js"));
 
 /** Troca um trecho por outro e FALHA o build se o trecho não existir (assim um painel novo não passa em silêncio). */
@@ -31,7 +35,7 @@ writeFileSync(join(www, "config.js"), `window.OBD_AUTHOR=${JSON.stringify(author
 
 patch("index.html", [
   ["<body>", '<body class="app">'],
-  ['<script src="app.js"></script>', '<script src="config.js"></script>\n  <script src="shim.js"></script>\n  <script src="hud-android.js"></script>\n  <script src="app.js"></script>'],
+  ['<script src="app.js"></script>', '<script src="capacitor-core.js"></script>\n  <script src="config.js"></script>\n  <script src="shim.js"></script>\n  <script src="hud-android.js"></script>\n  <script src="app.js"></script>'],
   ["<label>Porta\n            <select id=\"port\"><option value=\"\">Automática</option></select>\n          </label>",
    '<label>Adaptador Bluetooth\n            <select id="port"><option value="">Toque em Atualizar…</option></select>\n          </label>'],
   ['title="Atualizar lista de portas">Atualizar', 'title="Procurar adaptadores Bluetooth (leva uns 12 segundos)">Atualizar'],
