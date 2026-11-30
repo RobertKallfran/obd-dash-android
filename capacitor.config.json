@@ -1,0 +1,8 @@
+{
+  "appId": "br.robertkallfran.obddash",
+  "appName": "OBD Dash",
+  "webDir": "www",
+  "backgroundColor": "#0c1118",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

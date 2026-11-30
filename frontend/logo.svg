@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="OBD Dash">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a44"/><stop offset="1" stop-color="#0d1420"/></linearGradient>
+    <linearGradient id="arc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5fd0e8"/><stop offset="1" stop-color="#4d8dff"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="46" height="46" rx="12" fill="url(#bg)" stroke="#4d8dff" stroke-opacity=".45"/>
+  <path d="M11.5 33.5 A14.5 14.5 0 1 1 36.5 33.5" fill="none" stroke="url(#arc)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M10 27 H17 L20.5 18.5 L25 34 L28.5 24 L31 27 H38" fill="none" stroke="#e8eef6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="8.6" r="1.4" fill="#5fd0e8"/>
+</svg>

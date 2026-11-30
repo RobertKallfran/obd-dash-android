@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OBD Dash</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="alertBar" class="alert-bar hidden" role="alert" title="Toque para dispensar"></div>
+  <header class="top">
+    <div class="brand">
+      <img class="brand-mark" src="logo.svg" alt="" width="40" height="40">
+      <div>
+        <h1>OBD Dash</h1>
+        <p>Painel de diagnóstico OBD-II</p>
+      </div>
+    </div>
+    <nav class="dnav" id="dnav" aria-label="Ir para">
+      <a href="#sec-live">Ao vivo</a><a href="#sec-chart">Gráfico</a><a href="#consCard">Consumo</a>
+      <a href="#dtcCard">Falhas</a><a href="#extrasWrap">Extras</a><a href="#logCard">Gravação</a><a href="#connCard">Conexão</a>
+    </nav>
+    <div class="status">
+      <button id="btnMobile" class="ghost" type="button" title="Alternar entre layout de computador e de celular">Modo celular</button>
+      <span id="brandChip" class="brand-chip hidden" title="Marca do veículo conectado"></span>
+      <button id="ecuBadge" class="ecu-badge st-off" type="button" title="Ver detalhes da central (ECU)">
+        <i class="dot" aria-hidden="true"></i>
+        <span class="ecu-main">ECU: —</span>
+        <span class="ecu-sub"></span>
+      </button>
+      <span id="modeBadge" class="badge">—</span>
+      <span id="statusPill" class="pill off"><i></i><span id="statusText">Desconectado</span></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card fuelbar" id="fuelbar" aria-label="Combustível no tanque">
+      <div class="fuel-head">
+        <span class="fuel-title">Combustível no tanque</span>
+        <span id="fuelSince" class="muted small">Escolha o combustível do último abastecimento</span>
+      </div>
+      <div class="seg fuel-seg" id="fuelSeg" role="radiogroup" aria-label="Combustível no tanque">
+        <i class="seg-thumb" aria-hidden="true"></i>
+        <label><input type="radio" name="fuel" value="gasolina"><span>Gasolina</span></label>
+        <label><input type="radio" name="fuel" value="etanol"><span>Etanol</span></label>
+        <label><input type="radio" name="fuel" value="mistura"><span>Mistura</span></label>
+      </div>
+      <button id="trimChip" class="trimchip lvl-none" type="button" title="Ver as correções no gráfico">
+        <i class="dot" aria-hidden="true"></i>
+        <span class="trim-title">Correções: sem dados</span>
+        <span class="trim-sub"></span>
+      </button>
+      <p id="fuelNote" class="fuel-note small muted"></p>
+    </section>
+
+    <details class="card conn" id="connCard" data-tab="conn" open>
+      <summary>Conexão</summary>
+      <div class="conn-body">
+        <div class="seg" role="radiogroup" aria-label="Fonte de dados">
+          <i class="seg-thumb" aria-hidden="true"></i>
+          <label><input type="radio" name="mode" value="sim" checked><span>Simulação</span></label>
+          <label><input type="radio" name="mode" value="real"><span>Carro real</span></label>
+        </div>
+
+        <div id="realFields" class="real hidden">
+          <label>Porta
+            <select id="port"><option value="">Automática</option></select>
+          </label>
+          <button id="btnPorts" class="ghost" type="button" title="Atualizar lista de portas">Atualizar</button>
+          <label>Protocolo
+            <select id="protocol">
+              <option value="">Automático</option>
+              <option value="3">ISO 9141-2</option>
+              <option value="4">KWP2000 (5 baud init)</option>
+              <option value="5">KWP2000 (fast init)</option>
+              <option value="6">CAN 11 bits / 500k</option>
+              <option value="8">CAN 11 bits / 250k</option>
+            </select>
+          </label>
+          <label>Baud
+            <input id="baud" type="number" placeholder="auto" min="1200" step="100">
+          </label>
+        </div>
+
+        <div class="conn-actions">
+          <button id="btnConnect" class="primary conn-toggle" type="button" data-state="off">
+            <span class="lbl lbl-off" style="--i:0">Conectar</span>
+            <span class="lbl lbl-busy" style="--i:1"><i class="spinner" aria-hidden="true"></i><span id="busyTxt">Conectando...</span></span>
+            <span class="lbl lbl-on" style="--i:2">Desconectar</span>
+          </button>
+        </div>
+        <p id="connInfo" class="muted small"></p>
+        <p id="connError" class="error hidden" role="alert"></p>
+
+        <details id="phoneBox" class="phone hidden">
+          <summary>Abrir no celular (QR code)</summary>
+          <div class="phone-row">
+            <div id="qr" class="qr" aria-label="QR code para abrir no celular"></div>
+            <div class="phone-info">
+              <p class="small muted">Celular e notebook na mesma rede (Wi-Fi ou ponto de acesso do celular).
+                Escaneie o QR code ou digite o endereço no navegador do celular:</p>
+              <p><code id="phoneUrl"></code></p>
+              <p id="phoneOther" class="small muted"></p>
+              <div class="row">
+                <button id="btnCopy" class="ghost" type="button">Copiar link</button>
+                <button id="btnRotate" class="ghost" type="button">Gerar novo código de acesso</button>
+              </div>
+              <p class="small muted">O link contém o código de acesso: não publique prints com este QR code.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <section class="card vehicle hidden" id="vehCard" data-tab="conn" aria-label="Veículo">
+      <div class="veh-art" id="vehArt" aria-hidden="true"></div>
+      <div class="veh-info">
+        <span class="muted small">Veículo conectado</span>
+        <h2 id="vehName">—</h2>
+        <p id="vehMeta" class="small muted"></p>
+        <p id="vehNote" class="small muted"></p>
+        <div class="veh-profile">
+          <label>Perfil do veículo
+            <select id="vehProfile"></select>
+          </label>
+          <p id="vehProfileWhy" class="small muted"></p>
+        </div>
+        <form id="vehForm" class="veh-form" autocomplete="off">
+          <input id="vehInput" type="text" maxlength="60" placeholder="Nome do carro (ex.: Sandero 1.0 da Ana)">
+          <button class="ghost" type="submit">Salvar nome</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card dtc-card" id="dtcCard" data-tab="dtc" aria-label="Códigos de falha">
+      <div class="card-head">
+        <h2>Códigos de falha (DTC)</h2>
+        <span id="milLamp" class="mil hidden">MIL acesa</span>
+      </div>
+      <div class="row">
+        <button id="btnDtc" class="primary" type="button">Ler códigos</button>
+        <button id="btnClear" class="danger" type="button">Apagar códigos</button>
+      </div>
+      <ul id="dtcList" class="dtc-list"></ul>
+      <p id="dtcMsg" class="muted small">Clique em "Ler códigos" para consultar a ECU (modo 03).</p>
+    </section>
+
+
+    <h2 class="section-title">Ao vivo</h2>
+    <section class="gauges" id="sec-live" data-tab="live">
+      <div class="card gauge" id="gRpm" data-key="rpm"></div>
+      <div class="card gauge" id="gSpeed" data-key="speed"></div>
+    </section>
+
+    <section class="cards" id="cards" data-tab="live" aria-label="Sinais do veículo">
+      <div class="grp-tabs" id="grpTabs" role="tablist" aria-label="Grupos de sensores"></div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+
+    <h2 class="section-title">Combustível</h2>
+    <section class="card fuelpanel" id="consCard" data-tab="fuel" aria-label="Consumo de combustível">
+      <div class="card-head">
+        <h2>Consumo</h2>
+        <span id="consMode" class="muted small"></span>
+      </div>
+      <div class="cons-grid">
+        <div class="cons-card" id="cInst">
+          <span class="cons-title">Consumo instantâneo</span>
+          <b class="cons-big"><span id="inKml">—</span><small>km/L</small></b>
+          <span class="cons-line"><b id="inLh">—</b> L/h <em id="inNote"></em></span>
+          <span class="cons-st" id="inSt"></span>
+        </div>
+        <div class="cons-card" id="cAvg">
+          <span class="cons-title">Consumo médio</span>
+          <b class="cons-big"><span id="avKml">—</span><small>km/L viagem</small></b>
+          <span class="cons-line"><span id="avKm">0</span> km · <span id="avL">0</span> L · <span id="avT">0 min</span></span>
+          <span class="cons-line">Acumulado (<span id="acFuel">—</span>): <b id="acKml">—</b> km/L · <span id="acKm">0</span> km</span>
+          <span class="cons-st" id="avSt"></span>
+        </div>
+        <div class="cons-card" id="cExp">
+          <span class="cons-title">Consumo esperado</span>
+          <b class="cons-big"><span id="exKml">—</span><small>km/L</small></b>
+          <span class="cons-line" id="exWhy"></span>
+          <div class="cmp" aria-hidden="true"><i id="cmpExp"></i><i id="cmpNow"></i></div>
+          <span class="cons-st" id="exSt"></span>
+        </div>
+      </div>
+
+      <div class="row cons-actions">
+        <button id="btnTripReset" class="ghost" type="button">Zerar média da viagem</button>
+        <button id="btnConsCfg" class="ghost" type="button">Ajustar referência e calibração</button>
+      </div>
+      <p id="consMsg" class="small muted"></p>
+
+      <form id="consCfg" class="cfg hidden" autocomplete="off">
+        <p class="small muted">Os valores de referência iniciais são genéricos. Troque pelos do seu carro
+          (tabela do Inmetro/PBE ou o que você medir). Condição "auto": estrada a partir do limite abaixo.</p>
+        <div class="cfg-grid">
+          <label>Gasolina · cidade (km/L)<input type="number" step="0.1" id="rGC"></label>
+          <label>Gasolina · estrada (km/L)<input type="number" step="0.1" id="rGE"></label>
+          <label>Etanol · cidade (km/L)<input type="number" step="0.1" id="rEC"></label>
+          <label>Etanol · estrada (km/L)<input type="number" step="0.1" id="rEE"></label>
+          <label>Mistura · cidade (km/L)<input type="number" step="0.1" id="rMC"></label>
+          <label>Mistura · estrada (km/L)<input type="number" step="0.1" id="rME"></label>
+          <label>Condição
+            <select id="cCond"><option value="auto">Automática</option><option value="cidade">Sempre cidade</option><option value="estrada">Sempre estrada</option></select>
+          </label>
+          <label>Estrada a partir de (km/h)<input type="number" step="1" id="cLim"></label>
+          <label>Cilindrada (L)<input type="number" step="0.001" id="cCil"></label>
+          <label>Eficiência volumétrica<input type="number" step="0.01" id="cVe"></label>
+          <label>Fator de calibração<input type="number" step="0.01" id="cFat"></label>
+        </div>
+        <p class="small muted">Calibração: abasteça até completar, anote km e litros reais e divida. Se o painel
+          mostrar média diferente da real, multiplique o fator por (média do painel ÷ média real).</p>
+        <div class="row">
+          <button class="primary" type="submit">Salvar</button>
+          <button id="btnConsDef" class="ghost" type="button">Voltar aos valores iniciais</button>
+        </div>
+      </form>
+
+      <h3 class="sub">Dados auxiliares</h3>
+      <div class="aux" id="consAux"></div>
+      <h3 class="sub">De onde vem cada número</h3>
+      <ul class="src-list" id="consSrc"></ul>
+      <p id="consWarn" class="small muted"></p>
+    </section>
+
+    <h2 class="section-title">Histórico</h2>
+    <section class="card chart-card" id="sec-chart" data-tab="chart">
+      <div class="card-head">
+        <h2 id="chartTitle">Rotação</h2>
+        <span class="muted small">últimos 60 s · clique em um cartão para trocar o sinal</span>
+      </div>
+      <canvas id="chart"></canvas>
+      <div id="sigInfo" class="siginfo"></div>
+    </section>
+
+    <h2 class="section-title" id="actTitle">Testes seguros</h2>
+    <section class="card act" id="actCard" data-tab="act" aria-label="Testes seguros de atuadores">
+      <div class="card-head"><h2>Testes seguros (atuadores)</h2><span id="actRpm" class="tag">RPM —</span></div>
+      <div id="actAlert" class="act-alert">
+        <b>Antes de testar:</b> ignição na posição ligada (meia-chave) e <b>motor desligado</b>. Cada teste dura no
+        máximo 5 segundos e a central recebe o comando de volta ao final. Só ventoinha, bomba e lâmpada: nada de
+        bicos, mapa ou qualquer coisa que possa causar dano.
+      </div>
+      <p id="actLock" class="act-lock hidden" role="status"></p>
+      <div class="act-btns">
+        <button class="act-btn" type="button" data-act="ventoinha">Testar ventoinha</button>
+        <button class="act-btn" type="button" data-act="bomba">Testar bomba de combustível</button>
+        <button class="act-btn" type="button" data-act="mil">Testar luz de injeção (MIL)</button>
+      </div>
+      <div class="act-prog hidden" id="actProg" aria-live="polite">
+        <div class="act-prog-head"><b id="actProgName">—</b><span id="actCount">5,0 s</span></div>
+        <div class="bar"><i id="actBar"></i></div>
+        <button id="btnActStop" class="danger" type="button">Parar agora</button>
+      </div>
+      <p id="actResult" class="act-result hidden" role="status"></p>
+      <details class="act-adv">
+        <summary>Avançado: ID local de cada atuador</summary>
+        <p class="small muted">Os IDs vêm da sua especificação e <b>não foram confirmados</b> em documentação da
+          Magneti Marelli. O padrão é o primeiro de cada lista. Só troque se souber o que está fazendo: um ID
+          errado pode acionar outra saída da central.</p>
+        <div class="cfg-grid" id="actIds"></div>
+      </details>
+      <h3 class="sub">Respostas da central</h3>
+      <ol class="act-log" id="actLog"><li class="muted">Nenhum teste feito ainda.</li></ol>
+      <div class="row" id="actSimRow" hidden>
+        <button id="btnSimEngine" class="ghost" type="button">Simulação: ligar motor</button>
+        <span class="small muted">Só na simulação: liga o motor fictício para você ver a trava funcionando.</span>
+      </div>
+    </section>
+
+    <h2 class="section-title">Diagnóstico e gravação</h2>
+    <section class="extras" id="extrasWrap" data-tab="extra" aria-label="Extras">
+      <div class="card" id="perfCard">
+        <div class="card-head"><h2>Cronômetro de aceleração</h2>
+          <select id="perfTarget" aria-label="Velocidade alvo"><option value="40">0–40 km/h</option><option value="60">0–60 km/h</option><option value="80">0–80 km/h</option><option value="100">0–100 km/h</option></select></div>
+        <div class="perf" id="perfBox" data-phase="idle"><div class="perf-time" id="perfTime">0,0 s</div><div class="perf-msg" id="perfMsg">Aguardando dados…</div></div>
+        <div class="chips" id="perfBest"></div>
+        <ul class="plain" id="perfRuns"></ul>
+        <div class="row"><button id="perfClear" class="ghost" type="button">Limpar recordes</button></div>
+        <p class="muted small">Pare o carro, espere "Pronto" e acelere. Use só em local fechado ou autorizado e respeitando a lei: o painel apenas mede, não incentiva nenhuma manobra.</p>
+      </div>
+      <div class="card" id="alertCard">
+        <div class="card-head"><h2>Alertas</h2></div>
+        <div id="alertRules" class="rules"></div>
+        <div class="row opts">
+          <label class="chk"><input type="checkbox" id="alertBeep"> Som</label>
+          <label class="chk"><input type="checkbox" id="alertVib"> Vibração</label>
+        </div>
+        <p class="muted small">O aviso só dispara depois de duas leituras seguidas fora do limite, para não alarmar por ruído. Toque na faixa vermelha para dispensar.</p>
+      </div>
+      <div class="card" id="readyCard">
+        <div class="card-head"><h2>Prontidão para inspeção</h2></div>
+        <div class="row"><button id="btnReady" class="primary" type="button" disabled>Verificar monitores</button></div>
+        <div id="readyBody"></div>
+      </div>
+      <div class="card" id="statsCard">
+        <div class="card-head"><h2>Mín · média · máx da sessão</h2><span class="muted small" id="statsSince"></span></div>
+        <div class="tbl-wrap"><table class="stats"><thead><tr><th>Sensor</th><th>Mín</th><th>Média</th><th>Máx</th><th></th></tr></thead><tbody id="statsBody"></tbody></table></div>
+        <div class="row"><button id="statsReset" class="ghost" type="button">Zerar</button></div>
+      </div>
+      <div class="card" id="toolsCard">
+        <div class="card-head"><h2>Ferramentas</h2></div>
+        <div class="row"><button id="btnHud" class="primary" type="button">Modo HUD (tela cheia)</button>
+          <button id="btnReport" class="ghost" type="button">Gerar relatório (PDF)</button></div>
+        <p class="muted small">HUD: velocidade grande, barra de rotação e avisos, com tela sempre acesa. Com o celular deitado no painel, use "Espelhar" para refletir no para-brisa.</p>
+      </div>
+    </section>
+
+    <section class="two">
+      <section class="card ecu-card hidden" id="ecuCard" data-tab="conn" aria-label="Central do veículo (ECU)">
+        <div class="card-head"><h2>Central do veículo (ECU)</h2><span id="ecuStatus" class="tag">—</span></div>
+        <dl class="kv" id="ecuKv"></dl>
+        <p id="ecuWarn" class="small muted"></p>
+        <div class="row"><button id="btnEcu" class="ghost" type="button">Identificar de novo</button></div>
+      </section>
+
+      <div class="card" id="logCard" data-tab="log">
+        <div class="card-head"><h2>Gravação (CSV)</h2></div>
+        <div class="row">
+          <button id="btnLog" class="primary" type="button">Iniciar gravação</button>
+          <button id="btnLogs" class="ghost" type="button">Atualizar lista</button>
+        </div>
+        <p id="logMsg" class="muted small">Grava todos os sinais, várias vezes por segundo, para analisar depois.</p>
+        <ul id="logList" class="log-list"></ul>
+      </div>
+    </section>
+
+    <section class="card" id="histCard" data-tab="dtc">
+      <div class="card-head">
+        <h2>Histórico de códigos</h2>
+        <button id="btnClearHist" class="ghost hidden" type="button">Limpar histórico da simulação</button>
+      </div>
+      <p id="histSummary" class="muted small"></p>
+      <ul id="histList" class="hist-list"></ul>
+    </section>
+  </main>
+
+  <nav id="tabbar" class="tabbar" aria-label="Seções">
+    <button type="button" data-go="live">Ao vivo</button>
+    <button type="button" data-go="chart">Gráfico</button>
+    <button type="button" data-go="fuel">Consumo</button>
+    <button type="button" data-go="dtc">Falhas</button>
+    <button type="button" data-go="act">Testes</button>
+    <button type="button" data-go="extra">Extras</button>
+    <button type="button" data-go="log">Gravar</button>
+    <button type="button" data-go="conn">Conexão</button>
+  </nav>
+
+  <footer>
+    <div>OBD Dash <span id="appVer"></span> · os dados da simulação são fictícios</div>
+    <div class="signature">Projeto pessoal idealizado, planejado e desenvolvido por <b id="author">—</b></div>
+  </footer>
+  <div id="hud" class="hud hidden" aria-label="Modo HUD">
+    <div class="hud-in">
+      <div id="hudWarn" class="hud-warn hidden"></div>
+      <div class="hud-speed"><span id="hudSpeed">—</span><small>km/h</small></div>
+      <div class="hud-rpmbar"><div id="hudBar"></div></div>
+      <div class="hud-row"><div><b id="hudRpm">—</b><small>rpm</small></div><div><b id="hudCool">—</b><small>°C motor</small></div><div><b id="hudVolt">—</b><small>V</small></div></div>
+    </div>
+    <div class="hud-ctl"><button id="hudMirror" type="button">Espelhar</button><button id="hudClose" type="button">Fechar</button></div>
+  </div>
+  <script src="app.js"></script>
+  <script src="extras.js"></script>
+</body>
+</html>

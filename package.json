@@ -1,0 +1,23 @@
+{
+  "name": "obd-dash-android",
+  "version": "2.4.0",
+  "private": true,
+  "type": "module",
+  "description": "OBD Dash para Android (Capacitor): o mesmo painel do computador, com o motor em JavaScript e Bluetooth clássico.",
+  "scripts": {
+    "build:web": "node tools/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "sync": "node tools/build.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/filesystem": "7.1.9",
+    "@capacitor/share": "7.0.4",
+    "@capacitor-community/keep-awake": "7.1.0",
+    "@e-is/capacitor-bluetooth-serial": "7.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}

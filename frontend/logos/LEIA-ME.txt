@@ -1,0 +1,3 @@
+Logotipos opcionais. Coloque aqui os arquivos da marca. O nome pode ser como veio: "Fiat-logo.png", "Alfa Romeo-logo.png" etc.
+Se o arquivo existir, o painel o usa no selo do topo e no cartão do veículo. Sem arquivo, aparece o monograma na cor da marca.
+Os logotipos são marcas registradas dos fabricantes: use arquivos que você tenha direito de usar.
