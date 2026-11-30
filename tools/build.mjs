@@ -12,6 +12,7 @@ mkdirSync(www, { recursive: true });
 cpSync(join(root, "frontend"), www, { recursive: true });
 cpSync(join(root, "engine"), join(www, "engine"), { recursive: true });
 cpSync(join(root, "shim.js"), join(www, "shim.js"));
+cpSync(join(root, "android-extra", "hud-android.js"), join(www, "hud-android.js"));
 
 /** Troca um trecho por outro e FALHA o build se o trecho não existir (assim um painel novo não passa em silêncio). */
 function patch(file, pairs) {
@@ -30,7 +31,7 @@ writeFileSync(join(www, "config.js"), `window.OBD_AUTHOR=${JSON.stringify(author
 
 patch("index.html", [
   ["<body>", '<body class="app">'],
-  ['<script src="app.js"></script>', '<script src="config.js"></script>\n  <script src="shim.js"></script>\n  <script src="app.js"></script>'],
+  ['<script src="app.js"></script>', '<script src="config.js"></script>\n  <script src="shim.js"></script>\n  <script src="hud-android.js"></script>\n  <script src="app.js"></script>'],
   ["<label>Porta\n            <select id=\"port\"><option value=\"\">Automática</option></select>\n          </label>",
    '<label>Adaptador Bluetooth\n            <select id="port"><option value="">Toque em Atualizar…</option></select>\n          </label>'],
   ['title="Atualizar lista de portas">Atualizar', 'title="Procurar adaptadores Bluetooth (leva uns 12 segundos)">Atualizar'],
@@ -38,6 +39,10 @@ patch("index.html", [
    '<label>Ou digite o endereço\n            <input id="btMac" type="text" placeholder="66:1E:11:AB:CD:EF" autocomplete="off" autocapitalize="characters">\n          </label>\n          <input id="baud" type="hidden">\n'
    + '          <p class="small muted bt-help">Pareie o adaptador antes em Configurações > Bluetooth do Android (senha 1234 ou 0000) e plugue-o no carro. '
    + 'Depois toque em Atualizar e escolha-o. Se ele não aparecer, digite o endereço que o Android mostra nos detalhes do aparelho.</p>'],
+]);
+
+patch("extras.js", [
+  ['$("#hudBar").dataset.hot = (data.rpm || 0) > 5500 ? "1" : "";', '$("#hudBar").dataset.hot = (data.rpm || 0) > 5500 ? "1" : "";\n    if (window.hudHook) window.hudHook(data);'],
 ]);
 
 patch("app.js", [
@@ -57,6 +62,18 @@ writeFileSync(join(www, "style.css"), readFileSync(join(www, "style.css"), "utf8
 body.app { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); -webkit-tap-highlight-color: transparent; }
 body.app #phoneBox, body.app #btnMobile { display: none !important; }
 body.app .bt-help { margin: 4px 0 0; grid-column: 1 / -1; }
+.hud { overflow-y: auto; } .hud-speed span { font-size: min(32vw, 34vh); } .hud-row { margin-bottom: 6px; }
+.hud-gear { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 0 0 14px; position: relative; min-height: 120px; }
+.hud-gear #hudGear { font: 800 clamp(80px, 26vw, 150px)/1 var(--mono); background: none; border: 2px solid #1d4a3c; border-radius: 22px; min-width: 1.1em; padding: 0 .12em; color: #34d3a0; transition: color .2s, opacity .1s; }
+.hud-dot { width: 26px; height: 26px; border-radius: 50%; background: #123329; transition: background .1s; }
+.hud-dot.on { background: #ffd23f; box-shadow: 0 0 22px #ffd23f; animation: hudblink .35s steps(2) infinite; }
+.hud-gear > span { min-width: 5.5em; font: 700 clamp(22px, 6vw, 34px)/1 var(--mono); text-align: left; }
+.hint-up { color: #ff9a2e; animation: hudblink .6s steps(2) infinite; } .hint-down { color: #4aa3ff; }
+.hud-pick { position: absolute; inset: 0; background: #000e; display: grid; place-items: center; align-content: center; gap: 8px; z-index: 5; }
+.hud-pick.hidden { display: none; } .hud-pick small { font-size: 18px; color: #7dffcf; }
+.hud-pick button { background: #12201b; color: #7dffcf; border: 1px solid #2a6b57; border-radius: 10px; width: 52px; height: 52px; font: 700 24px var(--mono); margin: 3px; }
+#hudBar.blink { animation: hudblink .25s steps(2) infinite; }
+@keyframes hudblink { 50% { opacity: .25; } }
 body.app .tabbar { padding-bottom: env(safe-area-inset-bottom); }
 body.app .alert-bar { padding-top: calc(10px + env(safe-area-inset-top)); }
 `);
