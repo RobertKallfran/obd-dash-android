@@ -1,0 +1,55 @@
+
+/* ===================== HUD do app: cores, marcha ===================== */
+.hud-gear { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.hud-gear #hudGear { font: 800 clamp(60px, 24vw, 150px)/1 var(--mono); background: none; border: 2px solid #1d4a3c; border-radius: 22px; min-width: 1.1em; padding: 0 .12em; color: #34d3a0; transition: color .2s, opacity .1s; }
+.hud-dot { width: 26px; height: 26px; border-radius: 50%; background: #123329; transition: background .1s; }
+.hud-dot.on { background: #ffd23f; box-shadow: 0 0 22px #ffd23f; animation: hudblink .35s steps(2) infinite; }
+.hud-gear > span { min-width: 5.5em; font: 700 clamp(22px, 6vw, 34px)/1 var(--mono); text-align: left; }
+.hint-up { color: #ff9a2e; animation: hudblink .6s steps(2) infinite; } .hint-down { color: #4aa3ff; }
+.hud-pick { background: #000e; display: grid; place-items: center; align-content: center; gap: 8px; }
+.hud-pick.hidden { display: none; } .hud-pick small { font-size: 18px; color: #7dffcf; }
+.hud-pick button { background: #12201b; color: #7dffcf; border: 1px solid #2a6b57; border-radius: 10px; width: 52px; height: 52px; font: 700 24px var(--mono); margin: 3px; }
+#hudBar.blink { animation: hudblink .25s steps(2) infinite; }
+@keyframes hudblink { 50% { opacity: .25; } }
+
+/* ===================== HUD do app: tudo numa tela só, sem rolagem ===================== */
+body.app .hud { display: block; overflow: hidden; }
+body.app .hud-in {
+  width: 100%; max-width: none; height: 100vh; height: 100dvh; box-sizing: border-box; text-align: center;
+  padding: calc(max(8px, env(safe-area-inset-top)) + 44px) 14px max(10px, env(safe-area-inset-bottom));
+  display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "warn" "speed" "bar" "gear" "row";
+}
+body.app .hud-warn { grid-area: warn; margin: 0; padding: 6px 10px; font-size: clamp(16px, 4.2vw, 26px); }
+body.app .hud-speed { grid-area: speed; display: flex; align-items: center; justify-content: center; min-height: 0; overflow: hidden; }
+body.app .hud-speed span { font-size: min(40vw, 26dvh); line-height: 1; }
+body.app .hud-speed small { font-size: clamp(14px, 4vw, 22px); }
+body.app .hud-rpmbar { grid-area: bar; height: clamp(14px, 3dvh, 26px); margin: 0; }
+body.app .hud-gear { grid-area: gear; min-height: 0; margin: 0; gap: 18px; position: static; }
+body.app .hud-gear #hudGear { font-size: min(24vw, 15dvh); border-radius: 18px; }
+body.app .hud-dot { width: clamp(18px, 5vw, 28px); height: clamp(18px, 5vw, 28px); flex: none; }
+body.app .hud-gear > span { min-width: 5em; font-size: clamp(16px, 4.6vw, 28px); }
+body.app .hud-row { grid-area: row; margin: 0; gap: 6px; }
+body.app .hud-row b { font-size: clamp(22px, 6.4vw, 40px); }
+body.app .hud-row small { font-size: clamp(11px, 3vw, 16px); margin-left: 3px; }
+body.app .hud-ctl { top: max(8px, env(safe-area-inset-top)); opacity: .75; }
+body.app .hud-ctl button { padding: 8px 12px; font-size: 14px; }
+body.app .hud-pick { position: fixed; inset: 0; z-index: 120; }
+
+@media (orientation: landscape) {
+  body.app .hud-in {
+    padding: max(6px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "warn warn" "speed gear" "speed bar" "speed row";
+    column-gap: 18px; row-gap: 8px; align-content: stretch;
+  }
+  body.app .hud-warn { margin-right: 190px; }
+  body.app .hud-speed span { font-size: min(50dvh, 20vw); }
+  body.app .hud-gear { align-self: center; }
+  body.app .hud-gear #hudGear { font-size: min(38dvh, 17vw); }
+  body.app .hud-gear > span { font-size: clamp(14px, 3.2vw, 24px); min-width: 4.6em; }
+  body.app .hud-row b { font-size: clamp(20px, 7dvh, 38px); }
+  body.app .hud-rpmbar { height: clamp(12px, 5dvh, 24px); }
+}
