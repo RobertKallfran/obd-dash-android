@@ -118,3 +118,21 @@ test("carro real: erros em português", async () => {
   await m.connect({ mode: "real", port: "X" });
   assert.match(m.error, /ignição/);
 });
+
+test("modo HUD: lê só rotação e velocidade (+1 lento) por ciclo", async () => {
+  const { RealSource } = await import("../engine/real.js");
+  const { BtTransport, resetPlugin } = await import("../engine/bt.js");
+  resetPlugin();
+  const fake = makeFakePlugin();
+  const src = new RealSource(new BtTransport("AA:BB:CC:DD:EE:FF", fake));
+  await src.connect();
+  const cycle = async () => { const n0 = fake.log.length; await src.read(); return fake.log.slice(n0).filter((c) => /^01[0-9A-F]{2}$/.test(c)); };
+  const normal = await cycle();
+  globalThis.__obdFocus = "hud";
+  const hud = await cycle();
+  globalThis.__obdFocus = "";
+  await src.close();
+  assert.ok(hud.includes("010C") && hud.includes("010D"), "HUD lê rpm e velocidade");
+  assert.ok(hud.length <= 3, "HUD faz no máximo 3 consultas por ciclo: " + hud);
+  assert.ok(normal.length >= hud.length);
+});
