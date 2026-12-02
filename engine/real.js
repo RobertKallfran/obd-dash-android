@@ -5,7 +5,9 @@ import { decodeReadiness } from "./readiness.js";
 import { ElmLink, ElmError } from "./elm.js";
 import { nowIso, sleep } from "./util.js";
 
-const FAST = ["rpm", "speed", "throttle", "load", "map"];
+const FAST = ["rpm", "speed", "throttle"];
+const HUD = ["rpm", "speed"];           // modo HUD: só o que precisa de resposta rápida a cada ciclo
+const HUD_SLOW = ["coolant", "voltage"]; // e estes revezam, um por ciclo
 const IAW = /IAW\s*([0-9A-Z]{2,4})/i;
 
 export class RealSource {
@@ -59,13 +61,16 @@ export class RealSource {
 
   async read() {
     if (!this.t.connected) throw new ElmError("Conexão com o adaptador perdida.");
-    for (const k of this._fast) this._last[k] = await this._query(k);
-    // sinais lentos revezam: lê quantos couberem em ~0,4 s por ciclo (pelo menos um)
+    const hud = globalThis.__obdFocus === "hud";
+    const fast = hud ? HUD.filter((k) => this.supported.includes(k)) : this._fast;
+    for (const k of fast) this._last[k] = await this._query(k);
+    // os demais revezam: no HUD, um por ciclo (rotação e velocidade atualizam ~3x mais rápido); fora dele, até ~0,3 s por ciclo
+    const pool = hud ? HUD_SLOW.filter((k) => this.supported.includes(k)) : this._slow;
     const t0 = Date.now();
-    for (let n = 0; n < this._slow.length; n++) {
-      const k = this._slow[this._i++ % this._slow.length];
+    for (let n = 0; n < pool.length; n++) {
+      const k = pool[this._i++ % pool.length];
       this._last[k] = await this._query(k);
-      if (Date.now() - t0 > 400) break;
+      if (hud || Date.now() - t0 > 300) break;
     }
     return { ...this._last };
   }
