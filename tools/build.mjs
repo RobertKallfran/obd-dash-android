@@ -46,6 +46,8 @@ patch("index.html", [
 ]);
 
 patch("extras.js", [
+  ['hudOn = true; hud.classList.remove("hidden");', 'hudOn = true; window.__obdFocus = "hud"; hud.classList.remove("hidden");'],
+  ['hudOn = false; hud.classList.add("hidden");', 'hudOn = false; window.__obdFocus = ""; hud.classList.add("hidden");'],
   ['$("#hudBar").dataset.hot = (data.rpm || 0) > 5500 ? "1" : "";', '$("#hudBar").dataset.hot = (data.rpm || 0) > 5500 ? "1" : "";\n    if (window.hudHook) window.hudHook(data);'],
 ]);
 
@@ -55,7 +57,7 @@ patch("app.js", [
   ["async function loadPorts() {\n  try {",
    'async function loadPorts() {\n  $("#port").innerHTML = \'<option value="">Procurando dispositivos…</option>\'; $("#btnPorts").disabled = true;\n  try {'],
   ['} catch { /* lista fica só com "Automática" */ }',
-   `} catch (e) { $("#port").innerHTML = '<option value="">Nenhum dispositivo encontrado</option>'; $("#connError").textContent = "Não consegui procurar dispositivos Bluetooth: " + e.message; $("#connError").classList.remove("hidden"); }
+   `} catch (e) { $("#port").innerHTML = '<option value="">Nenhum dispositivo encontrado</option>'; $("#connError").textContent = "Não consegui procurar dispositivos Bluetooth (" + e.message + "). Ligue a Localização do celular e tente de novo, ou digite o endereço MAC do adaptador no campo abaixo e toque em Conectar."; $("#connError").classList.remove("hidden"); }
   finally { $("#btnPorts").disabled = false; }`],
   ['port: $("#port").value || null,', 'port: $("#port").value || ($("#btMac").value.trim().toUpperCase() || null),'],
   ["img.src = `/api/logo/${encodeURIComponent(marca)}`;", "img.src = window.logoUrl(marca);", true],
@@ -66,20 +68,10 @@ writeFileSync(join(www, "style.css"), readFileSync(join(www, "style.css"), "utf8
 body.app { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); -webkit-tap-highlight-color: transparent; }
 body.app #phoneBox, body.app #btnMobile { display: none !important; }
 body.app .bt-help { margin: 4px 0 0; grid-column: 1 / -1; }
-.hud { overflow-y: auto; } .hud-speed span { font-size: min(32vw, 34vh); } .hud-row { margin-bottom: 6px; }
-.hud-gear { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 0 0 14px; position: relative; min-height: 120px; }
-.hud-gear #hudGear { font: 800 clamp(80px, 26vw, 150px)/1 var(--mono); background: none; border: 2px solid #1d4a3c; border-radius: 22px; min-width: 1.1em; padding: 0 .12em; color: #34d3a0; transition: color .2s, opacity .1s; }
-.hud-dot { width: 26px; height: 26px; border-radius: 50%; background: #123329; transition: background .1s; }
-.hud-dot.on { background: #ffd23f; box-shadow: 0 0 22px #ffd23f; animation: hudblink .35s steps(2) infinite; }
-.hud-gear > span { min-width: 5.5em; font: 700 clamp(22px, 6vw, 34px)/1 var(--mono); text-align: left; }
-.hint-up { color: #ff9a2e; animation: hudblink .6s steps(2) infinite; } .hint-down { color: #4aa3ff; }
-.hud-pick { position: absolute; inset: 0; background: #000e; display: grid; place-items: center; align-content: center; gap: 8px; z-index: 5; }
-.hud-pick.hidden { display: none; } .hud-pick small { font-size: 18px; color: #7dffcf; }
-.hud-pick button { background: #12201b; color: #7dffcf; border: 1px solid #2a6b57; border-radius: 10px; width: 52px; height: 52px; font: 700 24px var(--mono); margin: 3px; }
-#hudBar.blink { animation: hudblink .25s steps(2) infinite; }
-@keyframes hudblink { 50% { opacity: .25; } }
 body.app .tabbar { padding-bottom: env(safe-area-inset-bottom); }
 body.app .alert-bar { padding-top: calc(10px + env(safe-area-inset-top)); }
 `);
+
+writeFileSync(join(www, "style.css"), readFileSync(join(www, "style.css"), "utf8") + readFileSync(join(root, "android-extra", "hud-android.css"), "utf8"));
 
 console.log(`www pronto: ${readdirSync(www).length} itens, ${logos.length} logotipo(s), autor "${author}"`);
